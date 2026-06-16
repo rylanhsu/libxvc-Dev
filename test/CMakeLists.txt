@@ -1,3 +1,26 @@
+add_executable(xvc_update_unit_tests)
+
+target_sources(xvc_update_unit_tests
+    PRIVATE
+        update_api_test.cc
+)
+target_link_libraries(xvc_update_unit_tests
+    PRIVATE
+        libxvc
+        gtest::gtest
+)
+
+add_test(
+    NAME xvc_update_unit_tests
+    COMMAND xvc_update_unit_tests
+)
+target_compile_features(xvc_update_unit_tests PRIVATE cxx_std_20)
+target_compile_options(xvc_update_unit_tests
+    PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/W4>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall>
+)
+
 add_executable(xvc_updater_tests)
 
 target_sources(xvc_updater_tests

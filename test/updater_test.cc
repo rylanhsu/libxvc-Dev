@@ -95,7 +95,7 @@ TEST_F(XVCUpdaterTest, FileTransferWorkflow)
     EXPECT_FALSE(transfer_id.empty());
 
     // Perform transfer
-    bool transfer_success = xvc::transfer_file(
+    bool transfer_success = xvc::transfer_file_and_update_server(
         server_address,
         update_server_port,
         handshake.token,

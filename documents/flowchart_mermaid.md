@@ -7,15 +7,15 @@ flowchart TD
 
     D -- "No" --> E[REQUIRED update dialog:<br/>'Device must update to vX to continue']
     E --> F{User choice}
-    F -- "Ignore" --> O
+    F -- "Quit" --> Q([Exit app<br/>device incompatible])
     F -- "Update now" --> G{Update package available on remote?}
     G -- "Yes" --> H[Download server vX from cloud]
     H --> H1{Download OK?}
     H1 -- No --> J1
-    H1 -- Yes --> I
-    G -- "No" --> I[Push update to device<br/>progress bar, 'do not disconnect']
+    H1 -- Yes --> I[Push update to device<br/>progress bar, 'do not disconnect']
+    G -- "No" --> J1
     I --> J{Update succeeded?}
-    J -- "No (firmware auto rollback)" --> J1[Update failed, device restored<br/>Retry / Quit]
+    J -- "No (firmware auto rollback)" --> J1[Update unavailable or failed<br/>device unchanged / restored<br/>Retry / Quit]
     J -- Yes --> K[Restart app / reconnect] --> B
 
     D -- Yes --> L[App runs normally]
@@ -29,7 +29,7 @@ flowchart TD
     classDef notify   fill:#e0f0ff,stroke:#2980b9,stroke-width:2px;
     classDef ok       fill:#e0ffe0,stroke:#27ae60,stroke-width:2px;
 
-    class E,H2,J1 blocking
+    class E,J1,Q blocking
     class I warn
     class P notify
     class L,O ok

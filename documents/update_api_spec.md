@@ -72,7 +72,7 @@ struct VersionMatrix {
     std::vector<VersionEntry> versions;
 };
 
-std::optional<VersionMatrix> parse_versions_json(std::string_view json_text);
+std::optional<VersionMatrix> parse_version_matrix(std::string_view json_text);
 std::optional<VersionMatrix> fetch_versions_json(const std::string& cloud_base_url);
 
 std::optional<VersionEntry> select_latest_release(
@@ -142,7 +142,6 @@ bool verify_file(
 );
 
 std::optional<DownloadedArtifact> download_artifact(
-    const std::string& cloud_base_url,
     const VersionEntry& entry,
     const Artifact& artifact,
     const std::filesystem::path& download_dir,
@@ -154,9 +153,12 @@ std::optional<DownloadedArtifact> download_artifact(
 
 Rules:
 
-- Each se[[#Version]]lected `VersionEntry` must contain exactly one artifact.
+- Each selected `VersionEntry` must contain exactly one artifact.
 - Download to a temp file first, then rename after verification.
-- Verify manifest `size` and `sha256`.
+- Verify manifest `size` and `sha256`. The manifest `size` is mandatory; reject the
+  artifact if `size` is `0` or absent, since the current device YAML path no longer
+  carries size and the new `versions.json` flow must restore this check.
+- The artifact URL is `entry.download_base` + `artifact.name`.
 - Delete incomplete temp files on failure or cancellation.
 - Reuse an existing local file only if verification succeeds.
 
@@ -195,7 +197,7 @@ bool transfer_file_and_apply_update(
     const DeviceEndpoint& device,
     const Handshake& handshake,
     const PreparedTransfer& transfer,
-    const std::filesystem::path& file,
+    const DownloadedArtifact& artifact,
     ProgressCallback progress = nullptr
 );
 
@@ -218,7 +220,12 @@ This wraps the existing update service endpoints:
 
 ## Migration Notes
 
-- Replace `get_version_table()` with `fetch_versions_json()` and `parse_versions_json()`.
+- Replace `get_version_table()` with `fetch_versions_json()` and `parse_version_matrix()`.
 - Replace remote directory listing and YAML metadata parsing in the update path.
 - Keep the existing SHA-256, device version, handshake, transfer, and log-streaming implementations as lower-level building blocks.
+- The new API lives in `namespace xvc::update`. It redefines `Version` and `LogEntry`,
+  which already exist in `namespace xvc`. To avoid collisions, the new types are the
+  source of truth going forward; the legacy `xvc::Version` and `xvc::LogEntry` should be
+  removed once callers migrate, or aliased to the `xvc::update` types during the
+  transition. Do not leave two independent definitions in scope.
 

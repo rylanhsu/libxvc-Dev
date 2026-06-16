@@ -288,7 +288,8 @@ HandshakeResponse perform_handshake(const std::string &server_address, int port)
                     auto now_ts = std::chrono::system_clock::to_time_t(now);
 
                     // Get expiration time from server (as UTC timestamp)
-                    auto expire_timestamp = json_response["expires"].get<int64_t>();
+                    auto expire_timestamp =
+                        static_cast<std::time_t>(json_response["expires"].get<int64_t>());
                     response.expires = std::chrono::system_clock::from_time_t(expire_timestamp);
 
                     // Format times in UTC

@@ -1,19 +1,37 @@
+#pragma once
+
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <string>
+
+#include "cloud_metadata.h"
+
+
+namespace xvc::update
+{
+
 struct DownloadedArtifact {
-    Artifact artifact,
-    std::filesystem::path path,
-    std::string url,
+    Artifact artifact;
+    std::filesystem::path path;
+    std::string url;
 };
 
-std::optional<std::string> caculate_sha256(const std::filesystem::path& path);
+// Return false to cancel the transfer.
+using ProgressCallback = std::function<bool(std::uint64_t done, std::uint64_t total)>;
 
-bool verify_file(const std::filesystem::path& path, const Artifact& artifact);
+std::optional<std::string> calculate_sha256(const std::filesystem::path &path);
 
-using ProcessCallback = std::function<bool(std::uint64_t done, std::uint64_t total)>
+// Checks the file against the manifest size and SHA-256. The manifest size is
+// mandatory; an artifact with size 0 is rejected.
+bool verify_file(const std::filesystem::path &path, const Artifact &artifact);
 
+// Downloads <entry.download_base>/<artifact.name> into download_dir, verifying
+// against the manifest. An existing local file is reused only if it verifies.
 std::optional<DownloadedArtifact> download_artifact(
-    const std::string& cloud_base_url,
-    const VersionEntry& version_entryy,
-    const Artifact& artifact,
-    const std::filesystem::path& download_dir,
-    ProgressCallback progress = nullptr,
+    const VersionEntry &entry, const Artifact &artifact, const std::filesystem::path &download_dir,
+    ProgressCallback progress = nullptr
 );
+
+}  // namespace xvc::update

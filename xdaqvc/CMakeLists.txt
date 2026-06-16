@@ -7,6 +7,11 @@ set(XVC_SOURCES
     ws_client.cc
     server.cc
     updater.cc
+    updater/version.cc
+    updater/cloud_metadata.cc
+    updater/device_query.cc
+    updater/download_and_verify.cc
+    updater/device_transfer.cc
 )
 set(XVC_HEADERS
     xvc.h
@@ -15,6 +20,11 @@ set(XVC_HEADERS
     ws_client.h
     server.h
     updater.h
+    updater/version.h
+    updater/cloud_metadata.h
+    updater/device_query.h
+    updater/download_and_verify.h
+    updater/device_transfer.h
 )
 
 target_sources(libxvc
