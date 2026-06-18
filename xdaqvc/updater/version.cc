@@ -36,15 +36,15 @@ std::string to_string(const Version &version)
 
 bool is_newer(const Version &current, const Version &candidate)
 {
-    return compare_versions(current, candidate) < 0;
+    return compare_version(current, candidate) < 0;
 }
 
 bool is_equal(const Version &current, const Version &candidate)
 {
-    return compare_versions(current, candidate) == 0;
+    return compare_version(current, candidate) == 0;
 }
 
-int compare_versions(const Version &lhs, const Version &rhs)
+int compare_version(const Version &lhs, const Version &rhs)
 {
     if (lhs.major != rhs.major) return lhs.major < rhs.major ? -1 : 1;
     if (lhs.minor != rhs.minor) return lhs.minor < rhs.minor ? -1 : 1;
